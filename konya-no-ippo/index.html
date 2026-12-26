@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今夜の一歩キット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm, no hype
+   IDEA リブローの教室の黒板。夜の部屋の挿絵をめくって、3つの道具を順に使う
+   PICTURE Geminiで作った夜の挿絵3枚（ベッド・机・小さい予定の道具）が各道具の扉
+   COLOUR 教室の壁ベージュ、黒板の深緑、チョークの白・黄緑・赤
+   TYPE Klee One（手書き）＋ Zen Kaku Gothic New
+   LAYOUT 題の下に挿絵カード3枚（スマホでは縦）、選んだ道具の黒板がその下に開く */
+:root{color-scheme:light dark;--bg:light-dark(#efe4cf,#221d16);--ink:light-dark(#2a231a,#efe6d6);--sub:light-dark(#6b5b45,#bfb29c);--wood:light-dark(#9a6a3f,#5a3d24);--board:#1f3d33;--board2:#264a3e;--chalk:#f4f1e8;--lime:#c9e86a;--red:#ff9a8c;--muted:#b9c7bd}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 0}
+.kicker{margin:0;color:var(--sub);font-size:14px}
+h1{font:600 clamp(32px,5.4vw,50px)/1.1 "Klee One",serif;margin:2px 0 8px;text-wrap:balance}
+.lead{margin:0 0 20px;max-width:40em}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.tool{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;background:var(--board);color:var(--chalk);border:3px solid transparent;border-radius:14px;overflow:hidden;box-shadow:0 6px 0 -2px color-mix(in srgb,var(--wood) 60%,transparent)}
+.tool img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--board2)}
+.tool span{display:block;padding:10px 14px 12px}
+.tool small{display:block;color:var(--lime);font-size:13px}
+.tool b{display:block;font:600 20px/1.3 "Klee One",serif}
+.tool em{display:block;font-style:normal;font-size:14px;color:var(--muted)}
+.tool[aria-selected=true]{border-color:var(--lime)}
+.tool:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.tool:hover img{filter:brightness(1.08)}
+.board{background:linear-gradient(160deg,var(--board2),var(--board));color:var(--chalk);border:14px solid var(--wood);border-radius:6px;box-shadow:inset 0 0 60px rgba(0,0,0,.35),0 10px 0 -4px color-mix(in srgb,var(--wood) 70%,#000);padding:clamp(20px,4vw,40px);min-height:440px;display:flex;flex-direction:column}
+.ledge{height:12px;margin:0 6px;background:var(--wood);border-radius:0 0 6px 6px;opacity:.8}
+.bt{font:600 clamp(24px,3.8vw,32px)/1.3 "Klee One",serif;margin:0 0 4px}
+.bt+p{margin:0 0 18px;color:var(--muted);font-size:15px}
+.ticks{display:flex;gap:8px;margin-bottom:18px}
+.ticks i{width:28px;height:5px;border-radius:3px;background:rgba(244,241,232,.25)}
+.ticks i.on{background:var(--lime)}
+.q{font:600 clamp(21px,3.4vw,28px)/1.35 "Klee One",serif;margin:0 0 6px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt,.chip{font:inherit;font-size:16px;color:var(--chalk);background:rgba(255,255,255,.06);border:2px solid rgba(244,241,232,.45);border-radius:10px;padding:11px 14px;min-height:46px;text-align:left;cursor:pointer}
+.opt:hover,.chip:hover{border-color:var(--chalk);background:rgba(255,255,255,.1)}
+.opt[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--lime);background:rgba(201,232,106,.16);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:22px;align-items:center}
+.btn{font:inherit;font-weight:700;font-size:16px;border-radius:999px;padding:11px 22px;min-height:46px;cursor:pointer;border:2px solid var(--chalk);background:var(--chalk);color:var(--board)}
+.btn.ghost{background:transparent;color:var(--chalk)}
+.btn[disabled]{opacity:.4;cursor:default}
+.range{display:flex;align-items:center;gap:16px;margin:8px 0}
+.range input{flex:1;accent-color:var(--lime);height:44px}
+.range b{font:600 44px/1 "Klee One",serif;color:var(--lime);width:2.2ch;text-align:right}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+.big{font:600 clamp(24px,4.4vw,36px)/1.4 "Klee One",serif;color:var(--lime);margin:0 0 14px;text-wrap:balance}
+.res-time{font:600 clamp(36px,11vw,84px)/1.15 "Klee One",serif;color:var(--lime);margin:4px 0 8px;text-wrap:balance;word-break:auto-phrase}
+.res-do{font:600 clamp(22px,3.8vw,30px)/1.4 "Klee One",serif;margin:0 0 16px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0 0 14px}
+dt{color:var(--muted);font-size:14px;padding-top:2px}
+dd{margin:0}
+.tips{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+.tips li{padding-left:1.3em;position:relative}
+.tips li::before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--lime)}
+.note{border-top:1px dashed rgba(244,241,232,.4);padding-top:12px;font-size:15px;margin:0 0 8px}
+.note small{color:var(--muted);font-size:13px;display:block}
+.stop{font:600 clamp(20px,3.4vw,26px)/1.5 "Klee One",serif}
+.copied{color:var(--lime);font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
+.filters span{color:var(--muted);font-size:14px;width:4.5em}
+.chip{border-radius:999px;padding:8px 16px;min-height:44px}
+.ideas{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.idea{border:1.5px solid rgba(244,241,232,.3);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.12)}
+.idea p{margin:0;font:600 19px/1.4 "Klee One",serif}
+.idea .m{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.idea .m i{font-style:normal;white-space:nowrap}
+.idea .m .me{color:var(--lime)}
+.idea button{align-self:flex-start;font:inherit;font-size:14px;font-weight:700;color:var(--chalk);background:none;border:1.5px solid rgba(244,241,232,.6);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;margin-top:auto}
+.idea button.done{border-color:var(--lime);color:var(--lime)}
+.count{color:var(--muted);font-size:14px;margin:4px 0 0}
+footer{max-width:980px;margin:0 auto;padding:22px max(4vw,16px) 36px;font-size:13px;color:var(--sub)}
+footer p{margin:0 0 6px}
+@media(max-width:600px){.tools{grid-template-columns:1fr}.tool{flex-direction:row}.tool img{width:38%;aspect-ratio:auto;height:auto}.board{border-width:10px;min-height:0}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}.filters span{width:100%}}
+@media(prefers-reduced-motion:no-preference){.step{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="kicker">リブローの特典（合言葉「今夜の一歩」）</p>
+<h1>今夜の一歩キット</h1>
+<p class="lead">暇な時間に、先に予定を入れておく。そのための道具を3つまとめました。上から順に使うのがおすすめですが、どれから使っても大丈夫です。</p>
+</header>
+<nav class="tools" id="tools" role="tablist" aria-label="キットの道具"></nav>
+<main class="board" id="board" aria-live="polite"></main>
+<div class="ledge"></div>
+</div>
+<footer>
+<p>挿絵は Gemini で作りました。入力した答えは、このページの中だけで使います。どこにも送信・保存しません。</p>
+<p>18歳以上の人向けです。医療の診断や効果を約束するものではありません。</p>
+<p>つらい気持ちが続く時や、生活に大きな支障が出ている時は、医療機関や地域の相談窓口に相談してください。相談先は厚生労働省の「まもろうよ こころ」で探せます。命に関わる緊急の時は119番へ。</p>
+</footer>
+<script>
+{
+const board=document.getElementById('board'),toolsEl=document.getElementById('tools');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOOLS=[
+ {id:'check',img:'img/bed.webp',sub:'まず',t:'崩れやすい場面チェック',d:'自分が崩れやすい時間と場所を見つける'},
+ {id:'maker',img:'img/desk.webp',sub:'次に',t:'今夜の一歩メーカー',d:'質問に答えて、今夜の予定を1つ決める'},
+ {id:'ideas',img:'img/items.webp',sub:'迷ったら',t:'小さい予定のアイデア集',d:'疲れ具合と場所で、入れる予定を選ぶ'}
+];
+let tool='check',adult=false;
+async function copy(text,el){try{await navigator.clipboard.writeText(text);el.textContent='コピーしました。カレンダーやメモに貼ってください';return true}catch(e){el.textContent='コピーできませんでした。画面の文を見て入れてください';return false}}
+function nav(){
+ toolsEl.innerHTML=TOOLS.map(t=>'<button class="tool" role="tab" id="t-'+t.id+'" aria-selected="'+(t.id===tool)+'" aria-controls="board"><img src="'+t.img+'" alt="" width="1200" height="675"><span><small>'+t.sub+'</small><b>'+t.t+'</b><em>'+t.d+'</em></span></button>').join('');
+ TOOLS.forEach(t=>document.getElementById('t-'+t.id).onclick=()=>open(t.id,true));
+}
+function open(id,scroll){tool=id;nav();if(!adult)return gate();({check:checkStart,maker:makerStart,ideas:ideas})[id]();if(scroll)board.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function gate(){
+ board.innerHTML='<div class="step"><p class="q">はじめに。あなたは18歳以上ですか？</p><p class="hint">このキットは18歳以上の人向けです。</p><div class="opts"><button class="opt" id="g-yes">はい、18歳以上です</button><button class="opt" id="g-no">いいえ</button></div></div>';
+ document.getElementById('g-yes').onclick=()=>{adult=true;open(tool)};
+ document.getElementById('g-no').onclick=()=>{board.innerHTML='<div class="step"><p class="stop">このキットは、18歳以上の人向けです。</p><p>悩みがある時は、信頼できる大人や、学校の相談窓口に相談してください。</p></div><div class="row"><button class="btn ghost" id="again">最初に戻る</button></div>';document.getElementById('again').onclick=gate};
+}
+/* 汎用の質問ボード */
+function quiz(Q,A,i,onDone,lastLabel,title){
+ const s=Q[i];let body='';
+ const sel=v=>s.type==='many'?A[s.id].includes(v):A[s.id]===v;
+ if(s.type==='range'){body='<div class="range"><input id="rg" type="range" min="1" max="10" step="1" value="'+A[s.id]+'" aria-label="'+esc(s.q)+'"><b id="rv">'+A[s.id]+'</b></div><div class="scale"><span>1 元気</span><span>10 くたくた</span></div>'}
+ else body='<div class="opts">'+s.opts.map(([v,l])=>'<button class="opt" data-v="'+v+'" aria-pressed="'+sel(v)+'">'+esc(l)+'</button>').join('')+'</div>';
+ const ready=s.type==='range'||(s.type==='many'?A[s.id].length>0:!!A[s.id]);
+ board.innerHTML='<div class="step">'+(i===0&&title?title:'')+'<div class="ticks" aria-hidden="true">'+Q.map((_,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('')+'</div><p class="q">'+esc(s.q)+'</p><p class="hint">'+esc(s.hint)+'</p>'+body+'</div><div class="row">'+(i>0?'<button class="btn ghost" id="back">戻る</button>':'')+'<button class="btn" id="next" '+(ready?'':'disabled')+'>'+(i===Q.length-1?lastLabel:'次へ')+'</button></div>';
+ board.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v;
+  if(s.type==='one')A[s.id]=v;
+  else if(s.none&&v===s.none)A[s.id]=A[s.id].includes(v)?[]:[v];
+  else{let a=A[s.id].filter(x=>x!==s.none);A[s.id]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}
+  quiz(Q,A,i,onDone,lastLabel,title);
+ });
+ const r=document.getElementById('rg');if(r)r.oninput=()=>{A[s.id]=+r.value;document.getElementById('rv').textContent=r.value};
+ const bk=document.getElementById('back');if(bk)bk.onclick=()=>quiz(Q,A,i-1,onDone,lastLabel,title);
+ document.getElementById('next').onclick=()=>i<Q.length-1?quiz(Q,A,i+1,onDone,lastLabel,title):onDone();
+}
+/* ---- 崩れやすい場面チェック ---- */
+const CQ=[
+ {id:'when',type:'many',q:'崩れたのは、何時ごろが多いですか？',hint:'最近を思い出して、当てはまる物を全部。',opts:[['eve','夕方（17〜19時）'],['night','夜（19〜22時）'],['late','深夜（22〜1時）'],['dawn','夜中・明け方（1時以降）'],['morning','朝'],['vary','日によってばらばら']]},
+ {id:'where',type:'many',q:'どこにいる時が多いですか？',hint:'当てはまる物を全部。',opts:[['bed','自分の部屋のベッド'],['desk','自分の部屋の机・PCの前'],['sofa','ソファ・リビング'],['bath','お風呂・トイレ'],['other','そのほか']]},
+ {id:'doing',type:'many',q:'その直前、何をしていましたか？',hint:'当てはまる物を全部。',opts:[['sns','SNSやショート動画'],['video','YouTubeなどの動画'],['game','ゲーム'],['idle','何もせず、ぼーっと'],['break','勉強や作業の休けい中']]},
+ {id:'feel',type:'many',none:'none',q:'その時の体と気持ちは？',hint:'当てはまる物を全部。',opts:[['tired','疲れていた'],['lonely','一人でさみしかった'],['stress','ストレス・イライラ'],['bored','暇だった'],['sleepless','眠れなかった'],['none','特になかった']]}
+];
+const LBL={eve:'夕方',night:'夜',late:'深夜',dawn:'夜中や明け方',morning:'朝',vary:'時間はばらばらで',bed:'自分の部屋のベッド',desk:'自分の部屋の机',sofa:'ソファやリビング',bath:'お風呂やトイレ',other:'',sns:'SNSやショート動画を見ている時',video:'動画を見ている時',game:'ゲームをしている時',idle:'ぼーっとしている時',break:'作業の休けい中',tired:'疲れている日',lonely:'一人でさみしい日',stress:'ストレスがたまった日',bored:'暇な日',sleepless:'眠れない夜'};
+const TIP={
+ bed:'スマホはベッドに持ち込まない。充電は机か別の部屋でする',desk:'作業が終わったらPCを閉じて、いったん部屋を出る',sofa:'一人の時は、動画を開く前に次の予定へ移る',bath:'出たらすぐ次の予定（髪を乾かす・明日の準備）に移る',
+ sns:'夜はSNSやショート動画のアプリを、ホーム画面の1ページ目から外す',video:'動画は、見る本数を決めてから開く',game:'ゲームを終える時刻を、始める前に決める',idle:'ぼーっとしそうな時間に、先に予定を1つ入れておく',break:'休けいは部屋の外でとる（飲み物を取りに行く・体を伸ばす）',
+ tired:'疲れた日は「お風呂 → 寝る準備」の流れを先に決めておく',lonely:'一人の時間に、電話や通話の予定を入れる',stress:'イライラした時にやることを1つ決めておく（散歩・筋トレ・シャワー）',bored:'暇になりそうな時間に、先に予定を入れる',sleepless:'スマホは手の届かない所に置いて寝る'};
+const STUDY={bed:'自分の部屋のベッド',sns:'SNSや動画',video:'SNSや動画',tired:'疲れ',lonely:'孤独',stress:'ストレス'};
+let C;
+function checkStart(){C={when:[],where:[],doing:[],feel:[]};quiz(CQ,C,0,checkResult,'自分の場面を見る','<p class="bt">崩れやすい場面チェック</p><p>最近、崩れた時のことを思い出して答えてください。だいたいで大丈夫です。</p>')}
+function checkResult(){
+ const j=a=>a.map(x=>LBL[x]).filter(Boolean).slice(0,2).join('・');
+ const t=j(C.when),w=j(C.where),d=j(C.doing),f=C.feel.filter(x=>x!=='none');
+ const line=(t?t+'、':'')+(w?w+'で、':'')+(d||'一人でいる時')+'。'+(f.length?j(f)+'は、特に気をつける。':'');
+ const keys=[...C.where,...C.doing,...f].filter(k=>TIP[k]);
+ const tips=[...new Set(keys.map(k=>TIP[k]))].slice(0,4);
+ const st=[...new Set([...C.where,...C.doing,...f].map(k=>STUDY[k]).filter(Boolean))];
+ const text='自分の崩れやすい場面\n'+line+'\n\n場面を減らすアイデア\n'+tips.map(x=>'・'+x).join('\n');
+ board.innerHTML='<div class="step"><p class="hint">あなたの崩れやすい場面</p><p class="big">'+esc(line)+'</p>'+(tips.length?'<p class="hint">この場面を減らすアイデア</p><ul class="tips">'+tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(st.length?'<p class="note">ポルノ断ちをしている人の日記を分析した研究（Fernandez ら 2021）にも、「'+esc(st.join('・'))+'」が崩れるきっかけとして出てきます。<small>日記に書かれた感想の分析で、これを避ければ減ると確かめた研究ではありません。</small></p>':'')+'<p class="note">思い出せなかった所は、次に崩れそうになった時の時間と場所をメモしておくと、だんだん分かってきます。</p></div><div class="row"><button class="btn" id="go">この場面で今夜の一歩を決める</button><button class="btn ghost" id="cp">結果をコピー</button><button class="btn ghost" id="again">やり直す</button><span class="copied" id="cpm" role="status"></span></div>';
+ document.getElementById('cp').onclick=()=>copy(text,document.getElementById('cpm'));
+ document.getElementById('again').onclick=checkStart;
+ document.getElementById('go').onclick=()=>{
+  const rm={eve:'20',night:'21',late:'23',dawn:'25'},pm={bed:'bed',desk:'desk',bath:'bath',sofa:'idle'};
+  const r=C.when.map(x=>rm[x]).find(Boolean),p=C.where.map(x=>pm[x]).find(Boolean)||(C.doing.includes('idle')?'idle':null);
+  M={home:null,risk:r||null,place:p||null,tired:C.feel.includes('tired')?7:5,can:[]};open('maker',true);
+ };
+}
+/* ---- 今夜の一歩メーカー ---- */
+const MQ=[
+ {id:'home',type:'one',q:'今日、家（部屋）に着くのは何時ごろですか？',hint:'もう家にいるなら「もう家にいる」を選んでください。',opts:[['now','もう家にいる'],['18','18時ごろ'],['19','19時ごろ'],['20','20時ごろ'],['21','21時ごろ'],['22','22時ごろ'],['23','23時以降']]},
+ {id:'risk',type:'one',q:'今夜、一番崩れやすそうなのは何時ごろですか？',hint:'だいたいで大丈夫です。チェックから来た人は、選んであります。',opts:[['20','20時ごろ'],['21','21時ごろ'],['22','22時ごろ'],['23','23時ごろ'],['24','0時ごろ'],['25','1時以降']]},
+ {id:'place',type:'one',q:'その時間、どこで何をしていそうですか？',hint:'一番近いものを1つ。',opts:[['bed','ベッドでスマホ'],['desk','部屋で一人、PCや動画'],['bath','お風呂のあと、ひと息ついた時'],['idle','特に何もせず、ぼーっと']]},
+ {id:'tired',type:'range',q:'今日の疲れ具合は？',hint:'1がまったく疲れていない、10がくたくた。'},
+ {id:'can',type:'many',none:'none',q:'今夜できそうなことを、全部選んでください。',hint:'選んだ物の中からだけ決めます。',opts:[['call','電話や通話ができる人がいる'],['family','家族がいる部屋で過ごせる'],['out','外に出られる（散歩・コンビニ・ジム）'],['task','やりたい作業がある（勉強・課題・片付けなど）'],['bath','お風呂に入れる'],['none','どれも難しい']]}
+];
+let M=null,alt=0;
+function makerStart(){if(!M)M={home:null,risk:null,place:null,tired:5,can:[]};quiz(MQ,M,0,()=>{alt=0;makerResult()},'今夜の一歩を決める','<p class="bt">今夜の一歩メーカー</p><p>今夜「暇になりそうな時間」に入れる予定を1つ決めます。</p>')}
+const PLAN={
+ call:{d:'仲のいい人に電話（通話）する',w:'人と話していると、一人でスマホを見る時間がなくなります',m:30},
+ family:{d:'家族がいる部屋に移って過ごす',w:'一人の部屋にいない時間を作ります',m:30},
+ out:{d:'外に出る（散歩・コンビニ・ジム）',w:'部屋とスマホから、物理的に離れます',m:30},
+ task:{d:'やりたい作業を、机で始める',w:'暇な時間を、先にやることで埋めます',m:30},
+ bath:{d:'お風呂に入って、そのまま寝る準備をする',w:'疲れた夜でもできる、軽い予定です',m:30},
+ phone:{d:'スマホを別の部屋で充電して、寝る準備をする',w:'崩れやすい場面の「スマホ」を、手元からなくします',m:15}
+};
+function order(){
+ const c=M.can.filter(x=>x!=='none');let o;
+ if(M.tired>=7)o=['bath','phone','family','call','task','out'];
+ else if(M.tired>=4)o=['call','family','task','bath','out','phone'];
+ else o=['out','call','task','family','bath','phone'];
+ if(M.place==='bed'&&M.tired>=7)o=['phone',...o.filter(x=>x!=='phone')];
+ if(M.place==='bath')o=o.filter(x=>x!=='bath');
+ return o.filter(x=>x==='phone'||c.includes(x));
+}
+function fmt(min){const h=Math.floor(min/60)%24,m=min%60;return h+'時'+(m?String(m).padStart(2,'0')+'分':'')}
+function makerResult(){
+ const list=order(),p=PLAN[list[alt%list.length]],risk=(+M.risk)*60;
+ let start=risk-p.m,arrive=false;
+ if(M.home!=='now'&&start<(+M.home)*60){start=(+M.home)*60;arrive=true}
+ const now=new Date();let nm=now.getHours()*60+now.getMinutes();if(nm<5*60)nm+=24*60;
+ const when=nm>=start?'今から':arrive?'家に着いたらすぐ':fmt(start)+'から';
+ const placeTxt={bed:'ベッドでスマホを見ている時',desk:'部屋で一人、PCや動画を見ている時',bath:'お風呂のあと、ひと息ついた時',idle:'特に何もしていない時'}[M.place];
+ const why=fmt(risk)+'ごろ、'+placeTxt+'が一番崩れやすいので、その前に予定を入れます。'+p.w+'。';
+ const text='今夜の一歩\n時間：'+when+'\nやること：'+p.d+'\n理由：'+why;
+ board.innerHTML='<div class="step"><p class="hint">今夜の一歩</p><p class="res-time">'+esc(when)+'</p><p class="res-do">'+esc(p.d)+'</p><dl><dt>今すぐやる準備</dt><dd>スマホのカレンダーに、この予定を1つ入れる</dd><dt>理由</dt><dd>'+esc(why)+'</dd>'+(M.tired>=7?'<dt>今日は</dt><dd>疲れが強い日なので、軽い予定にしました</dd>':'')+'</dl><p class="note">もし今夜うまくいかなくても、責めなくて大丈夫です。どの条件で崩れたかが分かれば、それも次の材料になります。</p></div><div class="row"><button class="btn" id="cp">予定の文をコピー</button>'+(list.length>1?'<button class="btn ghost" id="alt">別の案にする</button>':'')+'<button class="btn ghost" id="more">アイデア集から選ぶ</button><button class="btn ghost" id="again">最初から</button><span class="copied" id="cpm" role="status"></span></div>';
+ document.getElementById('cp').onclick=()=>copy(text,document.getElementById('cpm'));
+ const al=document.getElementById('alt');if(al)al.onclick=()=>{alt++;makerResult()};
+ document.getElementById('more').onclick=()=>{F.tired=M.tired>=7?'low':M.tired>=4?'mid':'high';open('ideas',true)};
+ document.getElementById('again').onclick=()=>{M=null;makerStart()};
+}
+/* ---- 小さい予定のアイデア集 ---- */
+/* e: その疲れ具合でできる（high 元気・mid ふつう・low くたくた）／k: home 家で一人・people 人と・out 外へ／me: リブローも7日間でやっていた */
+const IDEAS=[
+ ['友達と会う予定を入れる（今夜でも、明日以降でも）',60,'high mid','people',1],
+ ['仲のいい人に電話する',20,'high mid low','people'],
+ ['家族のいる部屋で過ごす',30,'high mid low','people'],
+ ['通話をつないで、一緒に勉強や作業をする',45,'high mid','people'],
+ ['LINEで1人に近況を送る',5,'high mid low','people'],
+ ['誰かとご飯に行く約束をする',10,'high mid','people'],
+ ['コンビニまで歩いて、飲み物を買う',15,'high mid','out'],
+ ['近所を15分散歩する',15,'high mid','out'],
+ ['ジムに行く',60,'high','out'],
+ ['銭湯や大きいお風呂に行く',60,'high mid','out'],
+ ['夜まで開いている所で作業する',60,'high','out'],
+ ['筋トレを1種目だけやる（腕立て・スクワット）',10,'high mid','home',1],
+ ['シャワーを浴びる',15,'high mid low','home'],
+ ['明日の服と持ち物をそろえる',10,'high mid low','home'],
+ ['歯みがきと寝る準備を、先に済ませる',10,'high mid low','home'],
+ ['スマホを別の部屋で充電して、早めに寝る',5,'mid low','home'],
+ ['体を5分だけ伸ばす',5,'high mid low','home'],
+ ['課題や勉強を25分だけやる',25,'high mid','home'],
+ ['部屋の一か所だけ片付ける',15,'high mid','home'],
+ ['洗濯物をたたむ',10,'mid low','home'],
+ ['本を10ページ読む',15,'mid low','home'],
+ ['日記を3行書く',5,'high mid low','home'],
+ ['明日やることを3つ書き出す',5,'high mid low','home'],
+ ['明日のご飯を作っておく',30,'high','home'],
+ ['好きな音楽をかけて、机の上を整える',10,'high mid','home'],
+ ['爪を切る・身だしなみを整える',10,'mid low','home']
+];
+const F={tired:'all',kind:'all'};
+function ideas(){
+ const fs=[['tired','疲れ具合',[['all','全部'],['high','元気'],['mid','ふつう'],['low','くたくた']]],['kind','どこで',[['all','全部'],['home','家で一人'],['people','人と'],['out','外へ']]]];
+ const list=IDEAS.filter(x=>(F.tired==='all'||x[2].includes(F.tired))&&(F.kind==='all'||x[3]===F.kind));
+ board.innerHTML='<div class="step"><p class="bt">小さい予定のアイデア集</p><p>暇になりそうな時間に入れる予定を、ここから1つ選んでください。小さい予定で大丈夫です。</p>'+fs.map(([k,l,o])=>'<div class="filters" role="group" aria-label="'+l+'"><span>'+l+'</span>'+o.map(([v,t])=>'<button class="chip" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(F[k]===v)+'">'+t+'</button>').join('')+'</div>').join('')+'<p class="count">'+list.length+'個　<span class="me">黄緑の印</span>は、リブローが7日間でやっていたこと</p><ul class="ideas">'+list.map(x=>'<li class="idea"><p>'+esc(x[0])+'</p><span class="m"><i>約'+x[1]+'分</i>'+(x[4]?'<i class="me">リブローもやった</i>':'')+'</span><button data-t="'+esc(x[0])+'">今夜の一歩にする</button></li>').join('')+'</ul></div><div class="row"><span class="copied" id="cpm" role="status"></span></div>';
+ board.querySelector('.count .me').style.color='var(--lime)';
+ board.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{F[b.dataset.k]=b.dataset.v;ideas()});
+ board.querySelectorAll('.idea button').forEach(b=>b.onclick=()=>{board.querySelectorAll('.idea button.done').forEach(x=>{x.classList.remove('done');x.textContent='今夜の一歩にする'});b.classList.add('done');copy('今夜の一歩\nやること：'+b.dataset.t+'\n時間：暇になりそうな時間の前',document.getElementById('cpm')).then(ok=>b.textContent=ok?'コピーしました。カレンダーに入れよう':'コピーできませんでした')});
+}
+nav();gate();
+}
+</script>
+</body>
+</html>

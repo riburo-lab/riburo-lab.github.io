@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い道メーカー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm, no hype（2本目の今夜の一歩キットと同じ）
+   IDEA リブローの教室の黒板。動画のSTEP1〜3と同じ順番で、3つの道具を使う
+   COLOUR 教室の壁ベージュ、黒板の深緑、チョークの白・黄緑・赤
+   TYPE Klee One（手書き）＋ Zen Kaku Gothic New
+   LAYOUT 題の下に道具カード3枚（スマホでは縦）、選んだ道具の黒板がその下に開く */
+:root{color-scheme:light dark;--bg:light-dark(#efe4cf,#221d16);--ink:light-dark(#2a231a,#efe6d6);--sub:light-dark(#6b5b45,#bfb29c);--wood:light-dark(#9a6a3f,#5a3d24);--board:#1f3d33;--board2:#264a3e;--chalk:#f4f1e8;--lime:#c9e86a;--red:#ff9a8c;--muted:#b9c7bd}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 0}
+.kicker{margin:0;color:var(--sub);font-size:14px}
+h1{font:600 clamp(32px,5.4vw,50px)/1.15 "Klee One",serif;margin:2px 0 8px;text-wrap:balance}
+.lead{margin:0 0 20px;max-width:40em}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.tool{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;background:var(--board);color:var(--chalk);border:3px solid transparent;border-radius:14px;overflow:hidden;box-shadow:0 6px 0 -2px color-mix(in srgb,var(--wood) 60%,transparent)}
+.tool img,.tool .art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--board2)}
+.tool .art{display:grid;place-items:center;font:600 64px/1 "Klee One",serif;color:var(--lime);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.08),transparent 60%),var(--board2)}
+.tool span{display:block;padding:10px 14px 12px}
+.tool small{display:block;color:var(--lime);font-size:13px}
+.tool b{display:block;font:600 20px/1.3 "Klee One",serif}
+.tool em{display:block;font-style:normal;font-size:14px;color:var(--muted)}
+.tool[aria-selected=true]{border-color:var(--lime)}
+.tool:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.tool:hover img,.tool:hover .art{filter:brightness(1.08)}
+.board{background:linear-gradient(160deg,var(--board2),var(--board));color:var(--chalk);border:14px solid var(--wood);border-radius:6px;box-shadow:inset 0 0 60px rgba(0,0,0,.35),0 10px 0 -4px color-mix(in srgb,var(--wood) 70%,#000);padding:clamp(20px,4vw,40px);min-height:440px;display:flex;flex-direction:column}
+.ledge{height:12px;margin:0 6px;background:var(--wood);border-radius:0 0 6px 6px;opacity:.8}
+.bt{font:600 clamp(24px,3.8vw,32px)/1.3 "Klee One",serif;margin:0 0 4px}
+.bt+p{margin:0 0 18px;color:var(--muted);font-size:15px}
+.ticks{display:flex;gap:8px;margin-bottom:18px}
+.ticks i{width:28px;height:5px;border-radius:3px;background:rgba(244,241,232,.25)}
+.ticks i.on{background:var(--lime)}
+.q{font:600 clamp(21px,3.4vw,28px)/1.4 "Klee One",serif;margin:0 0 6px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt,.chip{font:inherit;font-size:16px;color:var(--chalk);background:rgba(255,255,255,.06);border:2px solid rgba(244,241,232,.45);border-radius:10px;padding:11px 14px;min-height:46px;text-align:left;cursor:pointer}
+.opt:hover,.chip:hover{border-color:var(--chalk);background:rgba(255,255,255,.1)}
+.opt[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--lime);background:rgba(201,232,106,.16);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{border-radius:999px;padding:7px 15px;min-height:42px;font-size:15px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:22px;align-items:center}
+.btn{font:inherit;font-weight:700;font-size:16px;border-radius:999px;padding:11px 22px;min-height:46px;cursor:pointer;border:2px solid var(--chalk);background:var(--chalk);color:var(--board);text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--chalk)}
+.btn[disabled]{opacity:.4;cursor:default}
+.field{display:block;margin:0 0 12px}
+.field span{display:block;color:var(--muted);font-size:14px;margin-bottom:4px}
+.in{width:100%;font:inherit;font-size:17px;color:var(--chalk);background:rgba(0,0,0,.18);border:2px solid rgba(244,241,232,.45);border-radius:10px;padding:10px 12px;min-height:48px}
+.in::placeholder{color:rgba(244,241,232,.45)}
+.in:focus{border-color:var(--lime);outline:none}
+.rate{border-top:1px dashed rgba(244,241,232,.3);padding:12px 0 6px}
+.rate p{margin:0 0 8px;font-weight:700}
+.rate .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rate .five button{font:600 20px/1 "Klee One",serif;color:var(--chalk);background:rgba(255,255,255,.06);border:2px solid rgba(244,241,232,.45);border-radius:10px;min-height:46px;cursor:pointer}
+.rate .five button[aria-pressed=true]{border-color:var(--lime);background:rgba(201,232,106,.2);color:#fff}
+.rate .ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:4px}
+.big{font:600 clamp(26px,5vw,40px)/1.4 "Klee One",serif;color:var(--lime);margin:0 0 14px;text-wrap:balance}
+.preview{font:600 clamp(20px,3.4vw,26px)/1.4 "Klee One",serif;color:var(--lime);min-height:1.4em;margin:4px 0 0}
+.goals{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.goals li{border:1.5px solid rgba(244,241,232,.3);border-radius:12px;padding:12px 14px;background:rgba(0,0,0,.12)}
+.goals li.top{border-color:var(--lime)}
+.goals .name{font:600 20px/1.4 "Klee One",serif;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.goals .name small{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;color:var(--board);background:var(--lime);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.bar{display:grid;grid-template-columns:8.6em 1fr 1.6em;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:2px 0}
+.bar span{white-space:nowrap}
+.bar i{display:block;height:10px;border-radius:5px;background:rgba(244,241,232,.15);overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:5px}
+.bar.y b{background:var(--lime)}.bar.n b{background:var(--red)}
+.bar em{font-style:normal;text-align:right;color:var(--chalk)}
+.goals .pick{margin-top:8px;font:inherit;font-size:14px;font-weight:700;color:var(--chalk);background:none;border:1.5px solid rgba(244,241,232,.6);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+.goals .pick[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.msg{margin:0 0 12px}
+.note{border-top:1px dashed rgba(244,241,232,.4);padding-top:12px;font-size:15px;margin:10px 0 8px}
+.note small{color:var(--muted);font-size:13px;display:block}
+.stop{font:600 clamp(20px,3.4vw,26px)/1.5 "Klee One",serif}
+.copied{color:var(--lime);font-size:14px}
+.cardwrap{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:22px;align-items:start}
+.cardwrap img{width:100%;height:auto;border-radius:18px;border:3px solid rgba(244,241,232,.35);box-shadow:0 10px 30px rgba(0,0,0,.35);background:#000}
+.how{margin:0;padding-left:1.2em;font-size:15px}
+.how li{margin-bottom:4px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px;align-items:baseline}
+.stat b{font:600 clamp(36px,8vw,56px)/1 "Klee One",serif;color:var(--lime)}
+.stat span{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px}
+.day{font:inherit;color:var(--chalk);background:rgba(255,255,255,.05);border:1.5px solid rgba(244,241,232,.3);border-radius:10px;min-height:58px;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.day b{font:600 18px/1.1 "Klee One",serif}
+.day small{font-size:11px;color:var(--muted)}
+.day.done{background:rgba(201,232,106,.22);border-color:var(--lime)}
+.day.done b{color:var(--lime)}
+.day.today{box-shadow:0 0 0 3px var(--chalk) inset}
+.day.sel{outline:3px solid var(--lime);outline-offset:1px}
+.day[disabled]{opacity:.35;cursor:default}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log li{display:grid;grid-template-columns:5.5em 1fr;gap:8px;border-bottom:1px dashed rgba(244,241,232,.25);padding:4px 0 6px}
+.log li span{color:var(--muted);font-size:14px}
+.sec{font:600 20px/1.3 "Klee One",serif;margin:18px 0 8px}
+body{padding-bottom:36px}
+@media(max-width:600px){.tools{grid-template-columns:1fr}.tool{flex-direction:row}.tool img,.tool .art{flex:0 0 30%;width:30%;aspect-ratio:auto;height:auto;font-size:40px}.board{border-width:10px;min-height:0}.cardwrap{grid-template-columns:1fr}.cardwrap img{max-width:240px;margin:0 auto}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+h1 span{display:inline-block}
+@media(prefers-reduced-motion:no-preference){.step{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="kicker">リブローの特典（合言葉「使い道」）</p>
+<h1><span>オナ禁の</span><span>使い道メーカー</span></h1>
+<p class="lead">したくなった瞬間と、空いた時間を、自分の目標に使う。そのための道具を3つまとめました。動画の3つのステップと同じ順番です。上から順に使うのがおすすめです。</p>
+</header>
+<nav class="tools" id="tools" role="tablist" aria-label="3つの道具"></nav>
+<main class="board" id="board" aria-live="polite"></main>
+<div class="ledge"></div>
+</div>
+<script>
+{
+const board=document.getElementById('board'),toolsEl=document.getElementById('tools');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+/* ---- 保存（この端末の中だけ） ---- */
+const KEY='riburo-tsukaimichi-v1';
+let S={adult:false,goals:[],chosen:0,what:'',whatFrom:'',freq:'毎日',amt:'20分',goal:'',five:'',theme:'board',start:'',log:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const TOOLS=[
+ {id:'goal',img:'img/goal.webp',n:'1',sub:'STEP1',t:'やる目標チェック',d:'自分で選んだやる目標を1つ決める'},
+ {id:'card',img:'img/card.webp',n:'2',sub:'STEP2',t:'したくなった時の5分カード',d:'したくなった時に、5分何をやるかが明確になる'},
+ {id:'log',img:'img/log.webp',n:'3',sub:'STEP3',t:'30日の「できた」記録',d:'毎日のできたことを1行残す'}
+];
+let tool='goal';
+async function copy(text,el,ok){try{await navigator.clipboard.writeText(text);el.textContent=ok||'コピーしました。メモに貼ってください';return true}catch(e){el.textContent='コピーできませんでした。画面の文を見て書き写してください';return false}}
+function nav(){
+ toolsEl.innerHTML=TOOLS.map(t=>'<button class="tool" role="tab" id="t-'+t.id+'" aria-selected="'+(t.id===tool)+'" aria-controls="board">'+(t.img?'<img src="'+t.img+'" alt="" width="1200" height="675">':'<div class="art" aria-hidden="true">'+t.n+'</div>')+'<span><small>'+t.sub+'</small><b>'+t.t+'</b><em>'+t.d+'</em></span></button>').join('');
+ TOOLS.forEach(t=>$('t-'+t.id).onclick=()=>open(t.id,true));
+}
+function open(id,scroll){tool=id;nav();if(!S.adult)return gate();({goal:goalHome,card:cardHome,log:logHome})[id]();if(scroll)board.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function gate(){
+ board.innerHTML='<div class="step"><p class="q">はじめに。あなたは18歳以上ですか？</p><p class="hint">この道具は18歳以上の人向けです。</p><div class="opts"><button class="opt" id="g-yes">はい、18歳以上です</button><button class="opt" id="g-no">いいえ</button></div></div>';
+ $('g-yes').onclick=()=>{S.adult=true;save();open(tool)};
+ $('g-no').onclick=()=>{board.innerHTML='<div class="step"><p class="stop">この道具は、18歳以上の人向けです。</p><p>悩みがある時は、信頼できる大人や、学校の相談窓口に相談してください。</p></div><div class="row"><button class="btn ghost" id="again">最初に戻る</button></div>';$('again').onclick=gate};
+}
+function ticks(n,i){return '<div class="ticks" aria-hidden="true">'+Array.from({length:n},(_,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('')+'</div>'}
+
+/* ================= STEP1 やる目標チェック ================= */
+const REASONS=[['ext','人に言われたから','人にすすめられた・やれと言われた'],['intro','やらないと罪悪感があるから','やらないと、自分を責めてしまう'],['iden','大事だと思うから','自分にとって大事だと、心から思える'],['intr','楽しいから','やっていて楽しい・おもしろい']];
+const EX=['英語の勉強','筋トレ','資格の勉強','大学の勉強','読書','動画編集','プログラミング'];
+let G=null;
+function goalHome(){
+ if(S.goal){
+  board.innerHTML='<div class="step"><p class="bt">やる目標チェック</p><p>前に決めた、あなたのやる目標です。</p><p class="hint">今のやる目標</p><p class="big">'+esc(S.goal)+'</p></div><div class="row"><button class="btn" id="go">この目標で5分カードを作る</button><button class="btn ghost" id="redo">もう一度確かめる</button></div>';
+  $('go').onclick=()=>open('card',true);$('redo').onclick=goalStart;return;
+ }
+ goalStart();
+}
+function goalStart(){G={list:S.goals.length?S.goals.map(g=>g.t).concat(['','','']).slice(0,3):['','',''],r:{}};g1()}
+function g1(){
+ board.innerHTML='<div class="step"><p class="bt">やる目標チェック</p><p>オナ禁とは別に、「やる目標」を1つ足します。まずは候補を書き出して、自分で選んだ目標になっているかを確かめます。</p>'+ticks(4,0)+'<p class="q">やりたいこと・やる目標の候補を、1〜3個書いてください。</p><p class="hint">ざっくりで大丈夫です。何をどれだけやるかは、あとで決めます。下の例を押すと、空いている欄に入ります。</p><div class="chips">'+EX.map(x=>'<button class="chip" data-x="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'+G.list.map((v,i)=>'<label class="field"><span>候補'+(i+1)+(i?'（なくてもOK）':'')+'</span><input class="in" id="gi'+i+'" maxlength="30" value="'+esc(v)+'" placeholder="'+['例：英語の勉強','例：筋トレ','例：資格の勉強'][i]+'"></label>').join('')+'</div><div class="row"><button class="btn" id="next">次へ</button><span class="copied" id="er" role="status"></span></div>';
+ const sync=()=>{G.list=[0,1,2].map(i=>$('gi'+i).value)};
+ board.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sync();const k=G.list.findIndex(v=>!v.trim());if(k<0){$('er').textContent='欄がいっぱいです。どれかを消してから押してください';return}$('gi'+k).value=b.dataset.x;sync()});
+ $('next').onclick=()=>{sync();const l=G.list.map(v=>v.trim()).filter(Boolean);if(!l.length){$('er').textContent='候補を1つ以上書いてください';return}G.goals=[...new Set(l)].map(t=>{const old=S.goals.find(g=>g.t===t);return {t,r:old?{...old.r}:{}}});g2(0)};
+}
+function g2(k){
+ const g=G.goals[k],done=REASONS.every(([id])=>g.r[id]);
+ board.innerHTML='<div class="step">'+ticks(4,1)+'<p class="hint">候補 '+(k+1)+' / '+G.goals.length+'</p><p class="q">「'+esc(g.t)+'」をやりたい理由に、それぞれどれくらい当てはまりますか？</p><p class="hint">1がまったく違う、5がとてもそう。正直な気持ちで大丈夫です。</p>'+REASONS.map(([id,l,h])=>'<div class="rate" role="group" aria-label="'+esc(l)+'"><p>'+esc(l)+'<br><small style="color:var(--muted);font-weight:400">'+esc(h)+'</small></p><div class="five">'+[1,2,3,4,5].map(v=>'<button data-id="'+id+'" data-v="'+v+'" aria-pressed="'+(g.r[id]===v)+'" aria-label="'+v+'">'+v+'</button>').join('')+'</div><div class="ends"><span>まったく違う</span><span>とてもそう</span></div></div>').join('')+'</div><div class="row"><button class="btn ghost" id="back">戻る</button><button class="btn" id="next" '+(done?'':'disabled')+'>'+(k<G.goals.length-1?'次の候補へ':'結果を見る')+'</button></div>';
+ board.querySelectorAll('.five button').forEach(b=>b.onclick=()=>{g.r[b.dataset.id]=+b.dataset.v;const y=window.scrollY;g2(k);window.scrollTo(0,y)});
+ $('back').onclick=()=>k?g2(k-1):g1();
+ $('next').onclick=()=>{if(k<G.goals.length-1)g2(k+1);else{G.goals.forEach(x=>{x.y=x.r.iden+x.r.intr;x.n=x.r.ext+x.r.intro;x.s=x.y-x.n});G.pick=G.goals.reduce((b,x,i)=>x.s>G.goals[b].s?i:b,0);S.goals=G.goals.map(({t,r})=>({t,r}));save();g3()}};
+}
+function g3(){
+ const top=G.goals[G.pick];
+ const msg=top.s>=3?'「'+esc(top.t)+'」は、「大事・楽しい」が強い目標です。自分で選んだやる目標にぴったりです。':top.s>=0?'「'+esc(top.t)+'」は、「大事・楽しい」と「言われた・罪悪感」が同じくらいの目標です。やってみて、楽しいか・大事だと思えるかを見ながら進めてみてください。':'どの候補も、「言われたから・罪悪感から」が強めです。ほかに「大事だから・楽しいから」と言える物がないか、もう1つ書いてみるのもおすすめです。';
+ board.innerHTML='<div class="step">'+ticks(4,2)+'<p class="q">自分で選んだ度の結果</p><p class="hint">黄緑が「大事だから・楽しいから」、赤が「言われたから・罪悪感から」の合計です（それぞれ最大10）。</p><ul class="goals">'+G.goals.map((x,i)=>'<li class="'+(i===G.pick?'top':'')+'"><p class="name"><span>'+esc(x.t)+'</span>'+(x.s===Math.max(...G.goals.map(z=>z.s))?'<small>いちばん高い</small>':'')+'</p><div class="bar y"><span>大事・楽しい</span><i><b style="width:'+x.y*10+'%"></b></i><em>'+x.y+'</em></div><div class="bar n"><span>言われた・罪悪感</span><i><b style="width:'+x.n*10+'%"></b></i><em>'+x.n+'</em></div>'+(G.goals.length>1?'<button class="pick" data-i="'+i+'" aria-pressed="'+(i===G.pick)+'">'+(i===G.pick?'この目標で進む':'こっちにする')+'</button>':'')+'</li>').join('')+'</ul><p class="msg">'+msg+'</p><p class="note">大学生の目標を追いかけた研究（Sheldon &amp; Elliot 1999）では、「大事だから」「楽しいから」で選んだ目標ほど、努力が続いていました。この点数は、その研究の4つの理由をもとにした目安です。<small>関係の強さは大きくなく、オナ禁を調べた研究でもありません。点数で正解が決まるわけではないので、最後は自分で選んでください。</small></p></div><div class="row"><button class="btn ghost" id="back">候補を書き直す</button><button class="btn" id="next">この目標を具体的にする</button></div>';
+ board.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{G.pick=+b.dataset.i;g3()});
+ $('back').onclick=g1;
+ $('next').onclick=()=>{S.chosen=G.pick;const t=G.goals[G.pick].t;if(!S.what||S.whatFrom!==t){S.what=suggestWhat(t)[0]||'';S.whatFrom=t}if(!S.freq)S.freq='毎日';if(S.amt==null)S.amt='20分';save();g4()};
+}
+const WHAT=[[/英語|英単語|英会話|TOEIC|TOEFL|英検/,['英単語をやる','英語の問題集を解く','英語の動画を見る']],[/筋トレ|ジム|運動|ランニング|走/,['筋トレをする','腕立てとスクワットをする','ジムに行く']],[/資格|検定|試験/,['資格の問題集を解く','資格の参考書を読む']],[/大学|授業|課題|レポート|勉強|数学|物理|化学/,['問題集を解く','授業の復習をする','課題を進める']],[/読書|本/,['本を読む']],[/編集|動画/,['動画編集の練習をする']],[/プログラ|コード|開発/,['プログラミングを勉強する']]];
+function suggestWhat(t){for(const [re,l] of WHAT)if(re.test(t))return l;return t?[t+'をする']:[]}
+function g4(){
+ const t=G.goals[G.pick].t,sug=suggestWhat(t);
+ const F=['毎日','平日は毎日','週3回','週1回'],A=['10分','20分','30分','1時間',''];
+ const sentence=()=>(S.freq+(S.amt||'')+'、'+S.what.trim());
+ board.innerHTML='<div class="step">'+ticks(4,3)+'<p class="q">「'+esc(t)+'」で、何を、どれだけやりますか？</p><p class="hint">「がんばる」のような、あいまいな目標にはしないのがコツです。</p><label class="field"><span>何をやるか（「〜をやる」「〜をする」の形で）</span><input class="in" id="what" maxlength="30" value="'+esc(S.what)+'" placeholder="例：英単語をやる"></label>'+(sug.length?'<div class="chips">'+sug.map(x=>'<button class="chip" data-k="what" data-v="'+esc(x)+'" aria-pressed="'+(S.what===x)+'">'+esc(x)+'</button>').join('')+'</div>':'')+'<p class="hint" style="margin-bottom:6px">どれくらいの頻度で？</p><div class="chips">'+F.map(x=>'<button class="chip" data-k="freq" data-v="'+x+'" aria-pressed="'+(S.freq===x)+'">'+x+'</button>').join('')+'</div><p class="hint" style="margin-bottom:6px">1回の時間は？</p><div class="chips">'+A.map(x=>'<button class="chip" data-k="amt" data-v="'+x+'" aria-pressed="'+(S.amt===x)+'">'+(x||'時間は決めない')+'</button>').join('')+'</div><p class="hint" style="margin:8px 0 0">あなたのやる目標</p><p class="preview" id="pv"></p></div><div class="row"><button class="btn ghost" id="back">戻る</button><button class="btn" id="next">この目標に決める</button><span class="copied" id="er" role="status"></span></div>';
+ const pv=()=>{$('pv').textContent=S.what.trim()?sentence():'（何をやるかを書いてください）'};pv();
+ $('what').oninput=e=>{S.what=e.target.value;board.querySelectorAll('[data-k=what]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.what));pv()};
+ board.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v;if(b.dataset.k==='what')$('what').value=b.dataset.v;board.querySelectorAll('[data-k='+b.dataset.k+']').forEach(x=>x.setAttribute('aria-pressed',x===b));pv()});
+ $('back').onclick=g3;
+ $('next').onclick=()=>{if(!S.what.trim()){$('er').textContent='何をやるかを書いてください';return}S.what=S.what.trim();S.goal=sentence();save();g5()};
+}
+function g5(){
+ board.innerHTML='<div class="step"><p class="hint">あなたのやる目標</p><p class="big">'+esc(S.goal)+'</p><p class="msg">この目標を、スマホのメモの1行目に書いておきましょう。動画の「今日の一歩」の1行目です。</p><p class="note">仕事や作業の成績についての研究（Locke &amp; Latham 2002）では、具体的で難しめの目標のほうが、「ベストを尽くそう」という目標より、成果が上がりやすいとされています。<small>やめる目標やオナ禁を調べた研究ではありません。きつすぎると感じたら、量を減らして大丈夫です。</small></p></div><div class="row"><button class="btn" id="go">次へ：5分カードを作る</button><button class="btn ghost" id="cp">目標をコピー</button><button class="btn ghost" id="redo">最初から</button><span class="copied" id="cpm" role="status"></span></div>';
+ $('go').onclick=()=>open('card',true);
+ $('cp').onclick=()=>copy(S.goal,$('cpm'));
+ $('redo').onclick=goalStart;
+}
+
+/* ================= STEP2 したくなった時の5分カード ================= */
+const FIVE=[[/英語|英単語|英会話|TOEIC|TOEFL|英検/,['単語アプリを開く','英単語を10個見る']],[/筋トレ|ジム|運動|ランニング|走|腕立て/,['腕立てをする','スクワットをする']],[/資格|検定|試験|問題集|大学|授業|課題|勉強|数学|物理|化学/,['問題を1問解く','参考書を開く']],[/読書|本/,['本を開いて1ページ読む']],[/編集|動画/,['カットの練習をする']],[/プログラ|コード|開発/,['コードを1行書く']]];
+const FIVE_ANY=['腕立てをする','明日やることを3つ書く','机の上を片付ける'];
+function fiveSug(){const src=S.goal+' '+(S.goals[S.chosen]?.t||'');let l=[];for(const [re,x] of FIVE)if(re.test(src))l=l.concat(x);return [...new Set(l.concat(FIVE_ANY))].slice(0,6)}
+function cardHome(){S.five?cardMake():cardStart()}
+function cardStart(){
+ const sug=fiveSug();
+ board.innerHTML='<div class="step"><p class="bt">したくなった時の5分カード</p><p>ムラムラして、したくなった時にやることを、先に決めておきます。これをやることで、したくなった時に5分何をやるかが明確になります。</p><p class="hint">あなたのやる目標</p><p class="preview" style="margin-bottom:14px">'+(S.goal?esc(S.goal):'<span style="color:var(--muted)">まだ決めていません（STEP1で決められます。なくても作れます）</span>')+'</p><p class="q">したくなったら、何を5分やりますか？</p><p class="hint">やる目標のための作業で、その場ですぐ始められる物がおすすめです。</p><div class="chips">'+sug.map(x=>'<button class="chip" data-v="'+esc(x)+'" aria-pressed="'+(S.five===x)+'">'+esc(x)+'</button>').join('')+'</div><label class="field"><span>自分で書く</span><input class="in" id="five" maxlength="20" value="'+esc(S.five)+'" placeholder="例：単語アプリを開く"></label><p class="note">「しない」とだけ決めるより、「代わりにこれをする」と決めておく、というのが動画のSTEP2です。<small>習慣や欲求についての研究を組み合わせた、リブローの考えです。オナ禁で確かめたものではありません。</small></p></div><div class="row">'+(S.goal?'':'<button class="btn ghost" id="toGoal">先にやる目標を決める</button>')+'<button class="btn" id="next">カードを作る</button><span class="copied" id="er" role="status"></span></div>';
+ board.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('five').value=b.dataset.v;board.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ $('five').oninput=()=>board.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===$('five').value));
+ const tg=$('toGoal');if(tg)tg.onclick=()=>open('goal',true);
+ $('next').onclick=()=>{const v=$('five').value.trim();if(!v){$('er').textContent='5分やることを選ぶか、書いてください';return}S.five=v;save();cardMake()};
+}
+const THEMES={
+ board:{n:'黒板',bg:['#2a5143','#1b362d'],ink:'#f4f1e8',ac:'#c9e86a',acInk:'#1f3d33',sub:'#b9c7bd',dot:'rgba(255,255,255,.035)'},
+ night:{n:'夜空',bg:['#1d2540','#0b0f1c'],ink:'#eef1f8',ac:'#ffd479',acInk:'#141a2e',sub:'#9aa6c4',dot:'rgba(255,255,255,.05)',stars:1},
+ paper:{n:'ノート',bg:['#f6f0e4','#ece2cf'],ink:'#2a231a',ac:'#2f7a55',acInk:'#ffffff',sub:'#6b5b45',dot:'rgba(0,0,0,.03)',lines:1}
+};
+function rnd(seed){return()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646}}
+function wrap(ctx,text,max){const out=[];let line='';for(const ch of text){if(ctx.measureText(line+ch).width>max&&line){if(/^[、。）」ー]$/.test(ch)){line+=ch;continue}out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out}
+async function drawCard(){
+ const W=1080,H=2340,T=THEMES[S.theme]||THEMES.board;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const all='したくなったら5分だけたっても、まだしたかったら部屋を出る目標　'+S.five+S.goal;
+ try{await Promise.all([document.fonts.load('600 100px "Klee One"',all),document.fonts.load('700 40px "Zen Kaku Gothic New"',all)])}catch(e){}
+ const K='"Klee One","Hiragino Mincho ProN",serif',Z='"Zen Kaku Gothic New","Hiragino Sans",sans-serif';
+ const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ const r=rnd(7);x.fillStyle=T.dot;for(let i=0;i<2600;i++){x.beginPath();x.arc(r()*W,r()*H,r()*2.2+.4,0,7);x.fill()}
+ if(T.stars){for(let i=0;i<70;i++){const sx=r()*W,sy=r()*780,sr=r()*2.6+.6;x.fillStyle='rgba(255,255,255,'+(.25+r()*.6)+')';x.beginPath();x.arc(sx,sy,sr,0,7);x.fill()}x.fillStyle=T.ac;x.beginPath();x.arc(860,300,70,0,7);x.fill();x.fillStyle=T.bg[0];x.beginPath();x.arc(890,280,66,0,7);x.fill()}
+ if(T.lines){x.strokeStyle='rgba(47,122,85,.12)';x.lineWidth=2;for(let y=880;y<2100;y+=96){x.beginPath();x.moveTo(90,y);x.lineTo(W-90,y);x.stroke()}}
+ x.textAlign='center';x.textBaseline='alphabetic';
+ let y=930;
+ x.fillStyle=T.sub;x.font='600 64px '+K;x.fillText('したくなったら',W/2,y);
+ let fs=150,lines;do{x.font='600 '+fs+'px '+K;lines=wrap(x,S.five,880);fs-=6}while((lines.length>3||lines.some(l=>x.measureText(l).width>900)||(lines.length>1&&[...lines[lines.length-1]].length<=2))&&fs>70);fs+=6;
+ y+=50;x.fillStyle=T.ink;x.font='600 '+fs+'px '+K;for(const l of lines){y+=fs*1.22;x.fillText(l,W/2,y)}
+ y+=60;x.font='700 58px '+Z;const pw=x.measureText('5分だけ').width+110,ph=104;x.fillStyle=T.ac;x.beginPath();if(x.roundRect)x.roundRect(W/2-pw/2,y,pw,ph,ph/2);else x.rect(W/2-pw/2,y,pw,ph);x.fill();x.fillStyle=T.acInk;x.fillText('5分だけ',W/2,y+ph/2+21);y+=ph;
+ y+=90;x.strokeStyle=T.sub;x.globalAlpha=.5;x.setLineDash([18,16]);x.lineWidth=4;x.beginPath();x.moveTo(170,y);x.lineTo(W-170,y);x.stroke();x.setLineDash([]);x.globalAlpha=1;
+ y+=110;x.fillStyle=T.sub;x.font='600 50px '+K;x.fillText('5分たっても、まだしたかったら',W/2,y);
+ y+=118;x.fillStyle=T.ink;x.font='600 96px '+K;x.fillText('部屋を出る',W/2,y);
+ if(S.goal){y=Math.max(y+150,1880);x.font='700 40px '+Z;const gl=wrap(x,'目標　'+S.goal,860).slice(0,2);x.fillStyle=T.sub;for(const l of gl){x.fillText(l,W/2,y);y+=58}}
+ return c;
+}
+let cardURL='',cardBlob=null;
+async function cardMake(){
+ board.innerHTML='<div class="step"><p class="bt">したくなった時の5分カード</p><p>カードを作っています…</p></div>';
+ const c=await drawCard();
+ cardBlob=await new Promise(res=>c.toBlob(res,'image/png'));
+ if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(cardBlob);
+ const canShare=(()=>{try{return navigator.canShare&&navigator.canShare({files:[new File([cardBlob],'card.png',{type:'image/png'})]})}catch(e){return false}})();
+ board.innerHTML='<div class="step"><p class="bt">したくなった時の5分カード</p><p>これで、したくなった時に5分何をやるかが明確になりました。したくなったら、このカードのとおりに5分だけやってみてください。</p><div class="cardwrap"><img src="'+cardURL+'" alt="5分カード：したくなったら、'+esc(S.five)+'を5分だけ。5分たっても、まだしたかったら部屋を出る。" width="1080" height="2340"><div><p class="hint" style="margin-bottom:6px">色</p><div class="chips">'+Object.entries(THEMES).map(([k,t])=>'<button class="chip" data-t="'+k+'" aria-pressed="'+(S.theme===k)+'">'+t.n+'</button>').join('')+'</div><details><summary class="hint" style="cursor:pointer;margin-bottom:6px">スマホの待ち受けにしたい人はこちら（しなくても大丈夫です）</summary><ol class="how"><li>下の「画像を保存」を押す。うまくいかない時は、カードの画像を長押しして保存する</li><li>iPhone：写真アプリで画像を開き、共有ボタン →「壁紙に設定」</li><li>Android：画像を開き、メニュー →「壁紙に設定」（機種で名前が少し違います）</li></ol></details><p class="note">カードには「オナ禁」などの言葉は入れていません。人にスマホを見られても大丈夫なようにしています。</p></div></div></div><div class="row">'+(canShare?'<button class="btn" id="share">画像を保存</button>':'<a class="btn" id="dl" href="'+cardURL+'" download="5分カード.png">画像を保存</a>')+'<button class="btn ghost" id="edit">やることを変える</button><button class="btn ghost" id="go">次へ：30日の記録</button><span class="copied" id="cpm" role="status"></span></div>';
+ board.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.t;save();cardMake()});
+ const sh=$('share');if(sh)sh.onclick=async()=>{try{await navigator.share({files:[new File([cardBlob],'5分カード.png',{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')$('cpm').textContent='保存できませんでした。カードの画像を長押しして保存してください'}};
+ $('edit').onclick=cardStart;
+ $('go').onclick=()=>open('log',true);
+}
+
+/* ================= STEP3 30日の「できた」記録 ================= */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dnum=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const fromNum=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const md=s=>{const [,m,d]=s.split('-').map(Number);return m+'/'+d};
+const WD='日月火水木金土';
+const wday=s=>WD[new Date(dnum(s)*864e5).getUTCDay()];
+let sel=null;
+function past(w){const m=w.match(/^(.*?)(する|やる|見る|読む|書く|解く|行く|進める|開く)$/);if(!m)return '「'+w+'」ができた';return m[1]+{する:'した',やる:'やった',見る:'見た',読む:'読んだ',書く:'書いた',解く:'解いた',行く:'行った',進める:'進めた',開く:'開いた'}[m[2]]}
+function logHome(){S.start?logMain():logStart()}
+function logStart(){
+ const today=ymd(new Date());
+ board.innerHTML='<div class="step"><p class="bt">30日の「できた」記録</p><p>やったことを書いて、目に見える形にします。毎日1行、小さなできたことで大丈夫です。</p><label class="field" style="max-width:280px"><span>始める日</span><input class="in" id="sd" type="date" value="'+today+'" max="'+today+'"></label><p class="note">心理学者のバンデューラは、「自分はできる」という感覚を特に強く育てるのは、自分でやって、できた経験だと考えました（Bandura 1977）。学校の勉強についての研究をまとめた分析でも、自分でやってできた経験が、ほかの材料より、この感覚と強く結びついていました（Byars-Winston ら 2017）。<small>勉強についての研究で、オナ禁を調べたものではありません。</small></p><p class="note">記録はこの端末のブラウザの中だけに保存します。LINEの中で開いている時は、メニューから「ブラウザで開く」を選んでから使うと、記録が残りやすくなります。</p></div><div class="row"><button class="btn" id="go">記録を始める</button></div>';
+ $('go').onclick=()=>{S.start=$('sd').value||today;save();sel=null;logMain()};
+}
+function logMain(){
+ const today=ymd(new Date()),s0=dnum(S.start),tn=dnum(today),idx=tn-s0+1;
+ const days=Array.from({length:30},(_,i)=>fromNum(s0+i));
+ if(!sel||!days.includes(sel)||dnum(sel)>tn)sel=idx>=1&&idx<=30?today:days[Math.min(29,Math.max(0,idx-1))];
+ const cnt=days.filter(d=>S.log[d]).length,k=days.indexOf(sel)+1,over=idx>30;
+ const chipTxt=[S.goal&&S.what?(S.amt?S.amt+'、':'')+past(S.what):'','したくなった時に、5分だけ作業した','オナ禁が続いた','回数を減らせた'].filter(Boolean);
+ board.innerHTML='<div class="step"><p class="bt">30日の「できた」記録</p><p>'+md(S.start)+'から30日。マスを押すと、その日のできたことを書けます。</p><div class="stat"><div><b>'+cnt+'</b><span> / 30日 書けた</span></div><div><span>'+(idx<1?'まだ始まっていません':over?'30日が終わりました。おつかれさまでした':'今日は '+idx+'日目')+'</span></div></div><div class="grid" role="group" aria-label="30日のマス">'+days.map((d,i)=>'<button class="day'+(S.log[d]?' done':'')+(d===today?' today':'')+(d===sel?' sel':'')+'" data-d="'+d+'" '+(dnum(d)>tn?'disabled':'')+' aria-label="'+(i+1)+'日目 '+md(d)+(S.log[d]?' 書いた':'')+'"><b>'+(S.log[d]?'✓':(i+1))+'</b><small>'+md(d)+'</small></button>').join('')+'</div>'+(dnum(sel)<=tn?'<p class="q" style="font-size:clamp(19px,3vw,24px)">'+md(sel)+'（'+wday(sel)+'）'+(k?k+'日目':'')+'のできたこと</p><label class="field"><span class="hint" style="margin:0">1行で大丈夫です。下の例を押すと入ります。</span><input class="in" id="entry" maxlength="60" value="'+esc(S.log[sel]||'')+'" placeholder="例：英単語を20分やった"></label><div class="chips">'+chipTxt.map(c=>'<button class="chip" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div><div class="row" style="padding-top:0;margin-top:0"><button class="btn" id="sv">この日に書く</button>'+(S.log[sel]?'<button class="btn ghost" id="del">この日の記録を消す</button>':'')+'<span class="copied" id="svm" role="status"></span></div>':'')+'<p class="note">もしまたしてしまっても、それまでに書いた「できた」は消えません。1回のつまずきで、ゼロに戻るわけではありません。</p>'+(cnt?'<p class="sec">これまでのできたこと</p><ul class="log">'+days.filter(d=>S.log[d]).map(d=>'<li><span>'+(days.indexOf(d)+1)+'日目 '+md(d)+'</span><div>'+esc(S.log[d])+'</div></li>').join('')+'</ul>':'')+'</div><div class="row">'+(over?'<button class="btn" id="renew">新しく30日を始める</button>':'')+'<button class="btn ghost" id="cp">記録をコピー</button><button class="btn ghost" id="reset">記録を全部消す</button><span class="copied" id="cpm" role="status"></span></div>';
+ board.querySelectorAll('.day').forEach(b=>b.onclick=()=>{sel=b.dataset.d;logMain()});
+ board.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{$('entry').value=b.dataset.c;$('entry').focus()});
+ const sv=$('sv');if(sv)sv.onclick=()=>{const v=$('entry').value.trim();if(!v){$('svm').textContent='できたことを1行書いてください';return}S.log[sel]=v;save();logMain();$('svm')&&($('svm').textContent='書きました')};
+ const dl=$('del');if(dl)dl.onclick=()=>{delete S.log[sel];save();logMain()};
+ $('cp').onclick=()=>copy('30日の「できた」記録（'+md(S.start)+'から）\n'+(S.goal?'やる目標：'+S.goal+'\n':'')+days.filter(d=>S.log[d]).map(d=>(days.indexOf(d)+1)+'日目 '+md(d)+'　'+S.log[d]).join('\n'),$('cpm'));
+ $('reset').onclick=()=>{if(confirm('30日の記録を全部消します。元に戻せません。よいですか？')){S.log={};S.start='';save();logStart()}};
+ const rn=$('renew');if(rn)rn.onclick=()=>{if(confirm('新しく今日から30日を始めます。前の30日の記録は、この画面には出なくなります（先に「記録をコピー」で残しておけます）。よいですか？')){S.start=today;save();sel=null;logMain()}};
+}
+nav();S.adult?open('goal'):gate();
+}
+</script>
+</body>
+</html>
